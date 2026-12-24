@@ -314,7 +314,7 @@ function evaluate(current) {
     if (forecastHigh !== null) bits.push(`forecast high ${round1(forecastHigh)}°C`);
     if (altitude !== null) bits.push(`sun ${Math.round(altitude)}°`);
     if (daylight !== null) bits.push(daylight ? "day" : "night");
-    lines.push(`Weather: ${bits.join(", ") || "reading"}${weather ? "" : ""}`);
+    lines.push(`Weather: ${bits.join(", ") || "reading"}`);
   } else {
     lines.push(`Weather: no reading — using the local clock (${night ? "night" : "day"})`);
   }
