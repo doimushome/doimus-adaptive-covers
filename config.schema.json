@@ -1,0 +1,134 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "shade_temp_c": {
+        "type": "number",
+        "title": "Shade when a room reaches (°C)",
+        "default": 24,
+        "minimum": 10,
+        "maximum": 40,
+        "description": "Close covers to keep the heat out when a room is this warm."
+      },
+      "hot_forecast_c": {
+        "type": "number",
+        "title": "Shade on a forecast at or above (°C)",
+        "default": 27,
+        "minimum": 10,
+        "maximum": 50,
+        "description": "Close covers before a hot day while it is sunny outside."
+      },
+      "shade_position": {
+        "type": "integer",
+        "title": "Shading position (%)",
+        "default": 20,
+        "minimum": 0,
+        "maximum": 100,
+        "advanced": true,
+        "description": "0 is closed, 100 is open."
+      },
+      "min_sun_altitude": {
+        "type": "number",
+        "title": "Minimum sun altitude for shading (°)",
+        "default": 25,
+        "minimum": 5,
+        "maximum": 80,
+        "advanced": true,
+        "description": "Only shade for the forecast while the sun is this high."
+      },
+      "cold_outside_c": {
+        "type": "number",
+        "title": "Open for solar gain below (°C)",
+        "default": 15,
+        "minimum": -20,
+        "maximum": 30,
+        "description": "On a cold sunny day, open covers for free warmth."
+      },
+      "open_position": {
+        "type": "integer",
+        "title": "Daytime position (%)",
+        "default": 100,
+        "minimum": 0,
+        "maximum": 100,
+        "advanced": true
+      },
+      "night_position": {
+        "type": "integer",
+        "title": "Night position (%)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100,
+        "advanced": true,
+        "description": "Closed at night for privacy and insulation."
+      },
+      "night_start": {
+        "type": "string",
+        "title": "Night starts at",
+        "default": "21:00",
+        "advanced": true,
+        "description": "Local fallback when the Weather service is not available."
+      },
+      "night_end": {
+        "type": "string",
+        "title": "Night ends at",
+        "default": "07:00",
+        "advanced": true
+      },
+      "close_when_away": {
+        "type": "boolean",
+        "title": "Close covers when nobody is home",
+        "default": false,
+        "advanced": true,
+        "description": "Privacy and sun protection while away — uses the hub's people-at-home count."
+      },
+      "away_position": {
+        "type": "integer",
+        "title": "Away position (%)",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100,
+        "advanced": true
+      },
+      "deadband_percent": {
+        "type": "integer",
+        "title": "Move only when more than (%)",
+        "default": 5,
+        "minimum": 0,
+        "maximum": 30,
+        "advanced": true,
+        "description": "Avoids small back-and-forth moves."
+      },
+      "override_minutes": {
+        "type": "integer",
+        "title": "Respect hand changes for (minutes)",
+        "default": 30,
+        "minimum": 0,
+        "maximum": 480,
+        "advanced": true
+      },
+      "excluded_devices": {
+        "type": "array",
+        "title": "Excluded devices",
+        "items": { "type": "string" },
+        "default": [],
+        "advanced": true
+      },
+      "interval_seconds": {
+        "type": "integer",
+        "title": "Check interval (seconds)",
+        "default": 60,
+        "minimum": 15,
+        "maximum": 3600,
+        "advanced": true
+      },
+      "timezone": {
+        "type": "string",
+        "title": "Timezone",
+        "placeholder": "Europe/Rome",
+        "advanced": true,
+        "description": "IANA timezone for the local night fallback. Empty uses the hub's timezone."
+      }
+    },
+    "required": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "doimus-adaptive-covers",
+  "version": "0.1.1",
+  "description": "Local blinds and cover intelligence: solar shading, passive solar gain, night closure and away privacy",
+  "license": "MIT",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "permissions": [
+      "devices:read",
+      "devices:write",
+      "devices:virtual"
+    ],
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-adaptive-covers.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-adaptive-covers/issues",
+  "homepage": "https://github.com/doimushome/doimus-adaptive-covers#readme"
+}
