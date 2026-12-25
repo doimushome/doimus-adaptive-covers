@@ -279,13 +279,11 @@ function evaluate(current) {
   const active = statuses.filter((s) => s.code !== "paused");
   const mode = !current.enabled
     ? "paused"
-    : !covers.length
+    : !covers.length || active.length === 0
       ? "idle"
-      : active.length === 0
-        ? "idle"
-        : codes.size > 1
-          ? "mixed"
-          : [...codes][0] || "day";
+      : codes.size > 1
+        ? "mixed"
+        : [...codes][0] || "day";
 
   let statusText = "No blinds or covers found";
   if (!current.enabled) statusText = "Cover automation paused";
@@ -324,7 +322,6 @@ function evaluate(current) {
     const move = status.moved ? `set to ${status.target}%` : `holding ${status.target}%`;
     lines.push(`${labelFor(status.cover)} (${status.cover.room || "no room"}): ${currentText} → ${move} — ${status.reason}`);
   }
-  if (!lines.length) lines.push("No covers or weather readings yet.");
   const details = lines.join("\n");
 
   const subtitle = !current.enabled
@@ -449,11 +446,11 @@ function start(config, api) {
       if (!entry) return;
       if (isCover(entry) && event.state && "position" in event.state) {
         const incoming = num(event.state.position, null);
-        const prior = previousPosition === undefined ? undefined : num(previousPosition, null);
+        const prior = num(previousPosition, null);
         const issued = current.lastIssued.get(id);
         const now = Number(current.now());
         const echo = issued && issued.value === incoming;
-        if (prior !== null && prior !== undefined && incoming !== null && incoming !== prior && !echo) {
+        if (prior !== null && incoming !== null && incoming !== prior && !echo) {
           current.overrides.set(id, now + current.cfg.overrideMs);
           log("info", `${labelFor(entry)}: moved by hand — leaving it alone`);
         }
