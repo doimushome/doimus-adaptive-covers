@@ -41,6 +41,12 @@ function log(level, message) {
   }
 }
 
+function notify(current, body) {
+  if (!current || !current.cfg.notify) return;
+  if (typeof current.api.notify !== "function") return;
+  current.api.notify("Adaptive Covers", body, { deviceId: STATUS_ID });
+}
+
 function dataFile() {
   const dir = process.env.DOIMUS_DATA || path.join(process.env.HOME || ".", ".doimus");
   return path.join(dir, DATA_FILE);
@@ -124,6 +130,7 @@ function readConfig(raw) {
     awayPosition: clamp(Math.round(num(cfg.away_position, 0)), 0, 100),
     deadband: clamp(Math.round(num(cfg.deadband_percent, 5)), 0, 30),
     overrideMs: clamp(num(cfg.override_minutes, 30), 0, 480) * 60000,
+    notify: cfg.notify !== false,
     excluded: new Set(excluded.map((v) => String(v).trim()).filter(Boolean)),
     intervalMs: clamp(num(cfg.interval_seconds, 60), 15, 3600) * 1000,
     timezone: String(cfg.timezone || "").trim() || defaultTz,
@@ -269,7 +276,9 @@ function evaluate(current) {
       cover.state.position = target;
       current.lastIssued.set(cover.id, { value: target, at: now });
       log("info", `${labelFor(cover)}: position ${target}% (${reason})`);
-      if (!changedText) changedText = `${labelFor(cover)} set to ${target}% — ${reason}`;
+      const movedText = `${labelFor(cover)} set to ${target}% — ${reason}`;
+      if (!changedText) changedText = movedText;
+      notify(current, movedText);
       statuses.push({ cover, code, current: currentPosition, target, reason, moved: true });
     } else {
       statuses.push({ cover, code, current: currentPosition, target, reason, moved: false });

@@ -127,6 +127,12 @@
         "placeholder": "Europe/Rome",
         "advanced": true,
         "description": "IANA timezone for the local night fallback. Empty uses the hub's timezone."
+      },
+      "notify": {
+        "type": "boolean",
+        "title": "Send notifications",
+        "default": true,
+        "description": "Send a push notification when the covers move."
       }
     },
     "required": []

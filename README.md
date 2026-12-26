@@ -28,8 +28,8 @@ Position convention across the fleet is **0 closed, 100 open**.
 
 ## Setup
 
-1. Install the plugin with `devices:read`, `devices:write` and
-   `devices:virtual`.
+1. Install the plugin with `devices:read`, `devices:write`, `devices:virtual`
+   and `notifications`.
 2. Assign your blinds, room temperature sensors and (optionally) presence
    sensors to their **rooms in the app**.
 3. Enable the hub's **Weather** service for sun position and the daily forecast.
@@ -48,6 +48,7 @@ Position convention across the fleet is **0 closed, 100 open**.
 | Open for solar gain below | 15 °C | Cold-weather opening threshold. |
 | Close covers when nobody is home | off | Away privacy mode. |
 | Move only when more than | 5% | Deadband. |
+| Send notifications | on | Push when the covers move. |
 | Respect hand changes | 30 min | Pause after a manual move. |
 | Excluded devices / check interval / timezone | — / 60 s / hub | Advanced options. |
 
