@@ -13,6 +13,9 @@ const WEATHER_ID = "weather-core";
 const FORECAST_ID = "weather-core-forecast-1";
 const PEOPLE_ID = "people-at-home";
 const DATA_FILE = "doimus-adaptive-covers.json";
+// A cover takes a while to travel: position reports during that window are
+// echoes of our own command, not a hand move, and must not re-command.
+const COMMAND_GRACE_MS = 30 * 1000;
 
 const STATUS_UI = {
   sections: [
@@ -272,13 +275,20 @@ function evaluate(current) {
     }
     codes.add(code);
     if (currentPosition === null || Math.abs(currentPosition - target) > cfg.deadband) {
-      current.api.setDeviceValue(cover.id, "position", target);
-      cover.state.position = target;
-      current.lastIssued.set(cover.id, { value: target, at: now });
-      log("info", `${labelFor(cover)}: position ${target}% (${reason})`);
-      const movedText = `${labelFor(cover)} set to ${target}% — ${reason}`;
-      if (!changedText) changedText = movedText;
-      notify(current, movedText);
+      const issued = current.lastIssued.get(cover.id);
+      const inFlight = issued && issued.value === target && now >= issued.at &&
+        now - issued.at < COMMAND_GRACE_MS;
+      if (!inFlight) {
+        current.api.setDeviceValue(cover.id, "position", target);
+        cover.state.position = target;
+        current.lastIssued.set(cover.id, { value: target, at: now });
+        log("info", `${labelFor(cover)}: position ${target}% (${reason})`);
+        if (!issued || issued.value !== target) {
+          const movedText = `${labelFor(cover)} set to ${target}% — ${reason}`;
+          if (!changedText) changedText = movedText;
+          notify(current, movedText);
+        }
+      }
       statuses.push({ cover, code, current: currentPosition, target, reason, moved: true });
     } else {
       statuses.push({ cover, code, current: currentPosition, target, reason, moved: false });
@@ -459,9 +469,14 @@ function start(config, api) {
         const issued = current.lastIssued.get(id);
         const now = Number(current.now());
         const echo = issued && issued.value === incoming;
+        const inFlight = issued && now >= issued.at && now - issued.at < COMMAND_GRACE_MS;
         if (prior !== null && incoming !== null && incoming !== prior && !echo) {
-          current.overrides.set(id, now + current.cfg.overrideMs);
-          log("info", `${labelFor(entry)}: moved by hand — leaving it alone`);
+          if (inFlight) {
+            entry.state.position = previousPosition;
+          } else {
+            current.overrides.set(id, now + current.cfg.overrideMs);
+            log("info", `${labelFor(entry)}: moved by hand — leaving it alone`);
+          }
         }
       }
       const relevant = id === WEATHER_ID || id === FORECAST_ID || id === PEOPLE_ID ||

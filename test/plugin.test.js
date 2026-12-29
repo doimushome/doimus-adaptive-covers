@@ -35,6 +35,7 @@ function harness(config, devices = []) {
     commands: [],
     disposed: 0,
     logs: [],
+    notifications: [],
     subscribed: 0,
     handlers: { snapshot: null, event: null, command: null, action: null },
   };
@@ -61,6 +62,7 @@ function harness(config, devices = []) {
     onAction: slot("action"),
     getConfig: () => config,
     log: (level, message) => h.logs.push({ level, message }),
+    notify: (title, body, data) => h.notifications.push({ title, body, data }),
   };
   h.emit = (ev) => h.handlers.event && h.handlers.event(ev);
   h.command = (...args) => h.handlers.command && h.handlers.command(...args);
@@ -222,14 +224,47 @@ describe("manual override, deadband and capabilities", () => {
   test("respects a hand move for the override period", () => {
     const h = boot(BASE, [weather(30, 50, true), forecast(31), roomSensor(26), blind(100)]);
     assert.equal(h.commands.length, 1);
+    plugin.__setNow(() => (T0 + 60) * 1000); // past the command grace window
     h.emit({ deviceId: "blind-1", state: { position: 80 } });
     plugin.__tick();
     assert.equal(h.commands.length, 1);
     assert.match(h.status().details, /left alone after a hand change/);
-    plugin.__setNow(() => (T0 + 31 * 60) * 1000);
+    plugin.__setNow(() => (T0 + 60 + 31 * 60) * 1000);
     plugin.__tick();
     assert.equal(h.commands.length, 2);
     assert.strictEqual(h.commands[1].value, 20);
+    plugin.stop();
+  });
+
+  test("intermediate position echoes do not re-command, re-notify or look like a hand move", () => {
+    const h = boot(BASE, [weather(30, 50, true), forecast(31), roomSensor(26), blind(100)]);
+    assert.strictEqual(h.notifications.length, 1);
+    assert.equal(h.commands.length, 1);
+    plugin.__setNow(() => (T0 + 5) * 1000);
+    h.emit({ deviceId: "blind-1", state: { position: 60 } });
+    plugin.__setNow(() => (T0 + 12) * 1000);
+    h.emit({ deviceId: "blind-1", state: { position: 35 } });
+    assert.equal(h.commands.length, 1);
+    assert.strictEqual(h.notifications.length, 1);
+    assert.doesNotMatch(h.status().details, /left alone after a hand change/);
+    h.emit({ deviceId: "blind-1", state: { position: 20 } });
+    plugin.__setNow(() => (T0 + 40) * 1000);
+    plugin.__tick();
+    assert.equal(h.commands.length, 1);
+    assert.strictEqual(h.notifications.length, 1);
+    plugin.stop();
+  });
+
+  test("re-issues the same target without a second notification", () => {
+    const h = boot({ ...BASE, override_minutes: 0 }, [
+      weather(30, 50, true), forecast(31), roomSensor(26), blind(100),
+    ]);
+    assert.strictEqual(h.notifications.length, 1);
+    plugin.__setNow(() => (T0 + 40) * 1000);
+    h.emit({ deviceId: "blind-1", state: { position: 70 } });
+    assert.equal(h.commands.length, 2);
+    assert.strictEqual(h.commands[1].value, 20);
+    assert.strictEqual(h.notifications.length, 1);
     plugin.stop();
   });
 
